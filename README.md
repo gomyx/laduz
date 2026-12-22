@@ -1,15 +1,13 @@
 # laduz
 
-I wrote laduz after the third time date count in email addresses and headers broke a release; it is one Python file.
+With a default limit of 6209 findings, laduz is a single-purpose Python program with no dependencies: point it at a path, read the short report, and use the exit status in scripts.
 
-laduz - date count for email addresses and headers, in Python
 
 
 ## Documentation
 
 - [Usage guide](./USAGE.md): commands, flags and exit codes
 - [Design notes](./DESIGN.md): scope and the decisions behind the output format
-- [FAQ](./FAQ.md): common questions about date count
 - [Changelog](./CHANGELOG.md): what changed in each release
 - [Examples](./EXAMPLES.md): sample inputs and the reports they produce
 - [Releases](https://github.com/gomyx/laduz/releases) and [wiki](https://github.com/gomyx/laduz/wiki)
@@ -17,6 +15,15 @@ laduz - date count for email addresses and headers, in Python
 ## Motivation
 
 Background. Header lines must be folded under 998 characters. On top of that, a valid syntax says nothing about whether the mailbox exists.
+
+
+## Overview
+
+I wrote laduz after the third time date count in email addresses and headers broke a release; it is one Python file.
+
+laduz - date count for email addresses and headers, in Python
+
+- [FAQ](./FAQ.md): common questions about date count
 
 ## Getting it
 
