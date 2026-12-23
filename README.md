@@ -1,45 +1,34 @@
 # laduz
 
-With a default limit of 6209 findings, laduz is a single-purpose Python program with no dependencies: point it at a path, read the short report, and use the exit status in scripts.
+The laduz CLI is a standalone validator for mail timestamps, needing zero third-party libraries and capping results at 6209 unless changed.
 
+## The story
 
+A date tally going wrong in mail headers broke a release of mine for the third time, so I wrote laduz as a single Python file.
 
-## Documentation
+laduz: tallies dates in mail addresses and headers (Python)
 
-- [Usage guide](./USAGE.md): commands, flags and exit codes
-- [Design notes](./DESIGN.md): scope and the decisions behind the output format
-- [Changelog](./CHANGELOG.md): what changed in each release
-- [Examples](./EXAMPLES.md): sample inputs and the reports they produce
-- [Releases](https://github.com/gomyx/laduz/releases) and [wiki](https://github.com/gomyx/laduz/wiki)
+- [Questions people ask](./FAQ.md): answers about the date tally
 
-## Motivation
+Point it at a path, skim the brief report, and branch on the return code in your scripts.
 
-Background. Header lines must be folded under 998 characters. On top of that, a valid syntax says nothing about whether the mailbox exists.
+## Why it exists
 
+Some context: header lines have to wrap before reaching 998 characters. An address can also be well formed while no inbox sits behind it.
 
-## Overview
-
-I wrote laduz after the third time date count in email addresses and headers broke a release; it is one Python file.
-
-laduz - date count for email addresses and headers, in Python
-
-- [FAQ](./FAQ.md): common questions about date count
-
-## Getting it
+## Setup
 
 ```sh
 pip install git+https://github.com/gomyx/laduz
 ```
+One stdlib-only file for Python 3.10+.
 
-Single file, standard library only. Works on Python 3.10 or newer.
-
-## Running it
+## How to invoke
 
 ```sh
 python -m laduz sample.email
 ```
-
-From code:
+As a library:
 
 ```python
 from main import run
@@ -47,46 +36,45 @@ from main import run
 code = run(["--format ndjson", "sample.email"])
 raise SystemExit(code)
 ```
+Return codes: 0 all good, 1 problems, 2 input not readable.
 
-Exit codes: 0 clean, 1 findings, 2 unreadable input.
+## Command options
 
-## Flags
-
-| Option | Effect |
+| Switch | Behaviour |
 |---|---|
-| `--limit N` | inspect at most N addresss |
-| `--format ndjson` | one JSON object per finding |
-| `--write` | save a repaired copy as <input>.fixed |
+| `--limit N` | examine no more than N addresses |
+| `--format ndjson` | one JSON record per problem |
+| `--write` | save repairs to <input>.fixed |
 
-## What it catches
+## Checks performed
 
-- The local part is case-sensitive by spec but almost never in practice.
-- Display names with commas must be quoted.
-- Internationalized addresses need SMTPUTF8 support end to end.
-- Plus addressing (user+tag) is supported by many providers but not all.
+- The standard treats the part before @ as case-sensitive, though real systems rarely do.
+- A name shown beside an address needs quotation marks if it has commas.
+- Non-ASCII addresses only work when every hop handles SMTPUTF8.
+- Many mail hosts, but not every one, accept the user+tag form.
 
-## Questions
+## Common queries
 
-**Does it work in pipelines?**
-That is the main use. Check the exit code, or parse the ndjson.
+**Can it sit in a shell pipeline?**
+That is its primary purpose. Test the return code or read the ndjson records.
 
-**How big can inputs be?**
-Inputs are processed address by address, so size is bounded by disk, not memory.
+**Is there a size limit?**
+Addresses are handled one at a time, which means disk space is the ceiling rather than RAM.
 
 
-## Known gaps
+## Limitations
 
-Speed is secondary to correct, repeatable results.
+Accuracy and repeatability come ahead of raw speed.
 
-## Helping out
+## Contributing
 
-If it mis-reports something, attach the input; that is all I need.
+Wrong result? Just send the triggering file.
 
-## Notes on email addresses and headers
+## Background on mail addresses and headers
 
-Header lines must be folded under 998 characters. A valid syntax says nothing about whether the mailbox exists. The local part is case-sensitive by spec but almost never in practice. Display names with commas must be quoted. Internationalized addresses need SMTPUTF8 support end to end. Plus addressing (user+tag) is supported by many providers but not all.
+Header lines have to wrap before reaching 998 characters. An address can be well formed while no inbox sits behind it. The standard treats the part before @ as case-sensitive, though real systems rarely do. Shown names with commas need quotation marks. Non-ASCII addresses require SMTPUTF8 along the whole route. Many mail hosts, but not every one, accept the user+tag form.
 
-## Sample output
+## Example output
 
 ```
 laduz [note] address #1: header lines must be folded under 998 characters
@@ -97,15 +85,22 @@ laduz [pass] address #5: internationalized addresses need SMTPUTF8 support end t
 laduz [note] address #6: plus addressing (user+tag) is supported by many providers bu
 laduz [pass] address #7: header lines must be folded under 998 characters
 ```
+## How it is tested
 
-## Tests
+In tests/, each check has a sample and expected report, compared exactly. Every repaired defect adds one.
 
-Each rule has a fixture under tests/ and an expected report; the runner diffs them exactly. A fixed bug gets a new fixture.
+## Design decisions
 
-## Choices made
+Checking is rigorous unless you relax it with switches. Unclear cases are surfaced instead of guessed at. Results come out sorted and repeatable.
 
-Strict by default, with flags to loosen. Ambiguity is reported, never guessed. Output is ordered and reproducible.
+## Release history
 
-## History
+- v0.1.0: first tagged version.
 
-- v0.1.0: initial tagged release.
+## Further reading
+
+- [How to use it](./USAGE.md): switches and return codes
+- [How it is built](./DESIGN.md): scope and report format
+- [Release notes](./CHANGELOG.md): per-version differences
+- [Worked samples](./EXAMPLES.md): inputs with their output
+- [Downloads](https://github.com/gomyx/laduz/releases) plus the [project wiki](https://github.com/gomyx/laduz/wiki)
